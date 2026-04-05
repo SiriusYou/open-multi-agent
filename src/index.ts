@@ -105,8 +105,8 @@ export {
 // LLM adapters
 // ---------------------------------------------------------------------------
 
-export { createAdapter } from './llm/adapter.js'
-export type { SupportedProvider } from './llm/adapter.js'
+export { createAdapter, registerAdapter, unregisterAdapter, getRegisteredAdapters } from './llm/adapter.js'
+export type { SupportedProvider, BuiltInProvider, AdapterFactory } from './llm/adapter.js'
 
 // ---------------------------------------------------------------------------
 // Memory

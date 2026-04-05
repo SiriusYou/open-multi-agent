@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vitest'
-import { createAdapter } from '../src/llm/adapter.js'
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { createAdapter, registerAdapter, unregisterAdapter, getRegisteredAdapters } from '../src/llm/adapter.js'
 import {
   toOpenAITool,
   toOpenAIMessages,
@@ -43,6 +43,90 @@ describe('createAdapter', () => {
     await expect(
       createAdapter('unknown' as any, 'test-key'),
     ).rejects.toThrow('Unsupported')
+  })
+})
+
+// ===========================================================================
+// Custom adapter registry
+// ===========================================================================
+
+describe('registerAdapter / unregisterAdapter', () => {
+  afterEach(() => {
+    // Clean up any custom adapters registered during tests
+    for (const name of getRegisteredAdapters()) {
+      unregisterAdapter(name)
+    }
+  })
+
+  it('registers and creates a custom adapter', async () => {
+    const mockAdapter = {
+      name: 'my-custom',
+      chat: vi.fn(),
+      stream: vi.fn(),
+    }
+    registerAdapter('my-custom', () => mockAdapter)
+
+    const adapter = await createAdapter('my-custom', 'key-123')
+    expect(adapter).toBe(mockAdapter)
+  })
+
+  it('passes apiKey and baseURL to the custom factory', async () => {
+    const factory = vi.fn().mockReturnValue({
+      name: 'test-provider',
+      chat: vi.fn(),
+      stream: vi.fn(),
+    })
+    registerAdapter('test-provider', factory)
+
+    await createAdapter('test-provider', 'my-key', 'https://example.com')
+    expect(factory).toHaveBeenCalledWith('my-key', 'https://example.com')
+  })
+
+  it('supports async factory functions', async () => {
+    const mockAdapter = {
+      name: 'async-provider',
+      chat: vi.fn(),
+      stream: vi.fn(),
+    }
+    registerAdapter('async-provider', async () => mockAdapter)
+
+    const adapter = await createAdapter('async-provider')
+    expect(adapter).toBe(mockAdapter)
+  })
+
+  it('throws when registering a built-in provider name', () => {
+    for (const name of ['anthropic', 'openai', 'gemini', 'grok', 'copilot']) {
+      expect(() => registerAdapter(name, () => ({} as any))).toThrow('built-in')
+    }
+  })
+
+  it('unregisterAdapter removes the custom adapter', async () => {
+    registerAdapter('removable', () => ({ name: 'removable', chat: vi.fn(), stream: vi.fn() }) as any)
+    expect(unregisterAdapter('removable')).toBe(true)
+    expect(unregisterAdapter('removable')).toBe(false) // already removed
+
+    await expect(createAdapter('removable')).rejects.toThrow('Unsupported')
+  })
+
+  it('getRegisteredAdapters returns registered names', () => {
+    registerAdapter('alpha', () => ({} as any))
+    registerAdapter('beta', () => ({} as any))
+
+    const names = getRegisteredAdapters()
+    expect(names).toContain('alpha')
+    expect(names).toContain('beta')
+    expect(names).not.toContain('anthropic') // built-in not listed
+  })
+
+  it('allows overwriting a previously registered custom adapter', async () => {
+    const first = { name: 'custom', chat: vi.fn(), stream: vi.fn() }
+    const second = { name: 'custom-v2', chat: vi.fn(), stream: vi.fn() }
+
+    registerAdapter('custom', () => first)
+    registerAdapter('custom', () => second) // overwrite
+
+    const adapter = await createAdapter('custom')
+    expect(adapter).toBe(second)
   })
 })
 
