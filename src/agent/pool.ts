@@ -63,9 +63,9 @@ export class AgentPool {
 
   /**
    * @param maxConcurrency - Maximum number of agent runs allowed at the same
-   *                         time across the whole pool. Defaults to `5`.
+   *                         time across the whole pool. Defaults to `10`.
    */
-  constructor(private readonly maxConcurrency: number = 5) {
+  constructor(private readonly maxConcurrency: number = 10) {
     this.semaphore = new Semaphore(maxConcurrency)
   }
 

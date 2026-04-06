@@ -69,7 +69,7 @@ import { Scheduler } from './scheduler.js'
 // ---------------------------------------------------------------------------
 
 const ZERO_USAGE: TokenUsage = { input_tokens: 0, output_tokens: 0 }
-const DEFAULT_MAX_CONCURRENCY = 5
+const DEFAULT_MAX_CONCURRENCY = 10
 const DEFAULT_MODEL = 'claude-opus-4-6'
 
 // ---------------------------------------------------------------------------
