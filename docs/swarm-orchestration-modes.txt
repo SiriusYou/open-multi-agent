@@ -1,0 +1,91 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║                    SWARM ORCHESTRATION MODES (A–I)                     ║
+╠══════════════════════════════════════════════════════════════════════════╣
+║                                                                        ║
+║  Mode A: Sub-task fan-out (单任务内并行分工)                              ║
+║  ┌────────────────────────────────────┐                                ║
+║  │  Harness Task: "Build portal"      │                                ║
+║  │  ┌──────────┐    ┌──────────┐      │                                ║
+║  │  │ Claude    │    │ Codex    │      │                                ║
+║  │  │ frontend  │    │ backend  │      │                                ║
+║  │  └─────┬─────┘    └─────┬────┘      │                                ║
+║  │        └──── merge/sync ─┘          │                                ║
+║  └────────────────────────────────────┘                                ║
+║                                                                        ║
+║  Mode B: Independent task parallelism (完全独立并行)                     ║
+║  ┌──────────┐  ┌──────────┐  ┌──────────┐                             ║
+║  │ Task #1  │  │ Task #2  │  │ Task #3  │                             ║
+║  │ Claude   │  │ Codex    │  │ Claude   │                             ║
+║  │ auth     │  │ API      │  │ UI       │                             ║
+║  └──────────┘  └──────────┘  └──────────┘                             ║
+║  (no coordination needed)                                              ║
+║                                                                        ║
+║  Mode C: Adversarial review loop (对抗式审查迭代)                        ║
+║  ┌─────────────────────────────────────┐                               ║
+║  │  Claude ──write──→ worktree         │                               ║
+║  │    ↑                    │           │                               ║
+║  │    └──fix──  Codex ←─review─┘       │                               ║
+║  │         (iterate until pass)        │                               ║
+║  └─────────────────────────────────────┘                               ║
+║                                                                        ║
+║  Mode D: Pipeline chain (流水线串行)                                     ║
+║  ┌──────────┐   ┌──────────┐   ┌──────────┐   ┌──────────┐           ║
+║  │ Agent 1  │──→│ Agent 2  │──→│ Agent 3  │──→│ Agent 4  │           ║
+║  │ research │   │ design   │   │implement │   │  test    │           ║
+║  └──────────┘   └──────────┘   └──────────┘   └──────────┘           ║
+║  (each output feeds the next input)                                    ║
+║                                                                        ║
+║  Mode E: Expert debate / consensus (专家辩论共识)                        ║
+║       ┌── Claude  (方案 A) ──┐                                         ║
+║  问题 ─┼── Codex   (方案 B) ──┼──→ Judge Agent ──→ 最终决策              ║
+║       └── Gemini  (方案 C) ──┘                                         ║
+║  (same problem, different perspectives, one judge)                     ║
+║                                                                        ║
+║  Mode F: Hierarchical decomposition (层级递归分解)                       ║
+║                 ┌─────────────┐                                        ║
+║                 │ Coordinator │                                        ║
+║                 └──┬──────┬───┘                                        ║
+║            ┌───────┘      └───────┐                                    ║
+║       ┌────┴─────┐          ┌─────┴────┐                               ║
+║       │Sub-coord │          │Sub-coord │                               ║
+║       │    1     │          │    2     │                               ║
+║       └──┬───┬───┘          └──┬───┬───┘                               ║
+║      ┌───┘   └───┐        ┌───┘   └───┐                               ║
+║   ┌──┴──┐  ┌──┴──┐     ┌──┴──┐  ┌──┴──┐                              ║
+║   │Wkr A│  │Wkr B│     │Wkr C│  │Wkr D│                              ║
+║   └─────┘  └─────┘     └─────┘  └─────┘                              ║
+║  (recursive decomposition for mega-projects)                           ║
+║                                                                        ║
+║  Mode G: Map-Reduce (分治聚合)                                          ║
+║          ┌── Chunk 1 → Agent → 结果 1 ──┐                              ║
+║  大数据 ──┼── Chunk 2 → Agent → 结果 2 ──┼→ Reduce Agent → 汇总         ║
+║          └── Chunk 3 → Agent → 结果 3 ──┘                              ║
+║  (same task, different data shards, then aggregate)                    ║
+║                                                                        ║
+║  Mode H: Human-in-the-loop feedback (人机协作循环)                       ║
+║  ┌──────────────────────────────────────┐                              ║
+║  │  Agent ──→ 产出 ──→ 人类审核          │                              ║
+║  │    ↑                    │            │                              ║
+║  │    └── 修改指令 ←────────┘            │                              ║
+║  │       (iterate until human satisfied)│                              ║
+║  └──────────────────────────────────────┘                              ║
+║                                                                        ║
+║  Mode I: Speculative execution (推测并行执行)                            ║
+║       ┌── Agent (假设 X) ──→ 结果 X ──┐                                ║
+║  任务 ─┤                               ├→ Validator → 选择正确路径       ║
+║       └── Agent (假设 Y) ──→ 结果 Y ──┘                                ║
+║  (parallel bets, pick winner after validation)                         ║
+║                                                                        ║
+╠══════════════════════════════════════════════════════════════════════════╣
+║  模式      │ 核心特征          │ 适用场景                                ║
+║ ──────────┼──────────────────┼─────────────────────────────            ║
+║  A 扇出    │ 并行分工+合并      │ 前后端同时开发                          ║
+║  B 独立    │ 完全无关联         │ 多模块独立任务                          ║
+║  C 对抗    │ 写+审迭代         │ 代码质量保障                            ║
+║  D 流水线  │ 严格串行依赖       │ 需求→设计→实现→测试                     ║
+║  E 辩论    │ 多方案+裁判       │ 架构选型、安全审计                       ║
+║  F 层级    │ 递归分解          │ 超大项目拆解                            ║
+║  G 分治    │ 同任务分片+聚合    │ 大规模代码审查、多文档摘要               ║
+║  H 人机    │ 人类反馈回注       │ 设计评审、产品迭代                      ║
+║  I 推测    │ 多路径+择优       │ 不确定问题、多根因排查                    ║
+╚══════════════════════════════════════════════════════════════════════════╝
